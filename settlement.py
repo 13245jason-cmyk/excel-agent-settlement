@@ -38,7 +38,21 @@ def _decimal(value: object, label: str) -> Decimal:
 
 def _game(value: object) -> str | None:
     key = _norm(value)
-    aliases = {"slots": "Slots", "minigame": "MiniGame", "fishing": "Fishing", "livecasino1": "Casino1", "casino1": "Casino1", "livecasino2": "Casino2", "casino2": "Casino2", "sports": "Sports"}
+    aliases = {
+        "slots": "Slots",
+        "電子遊戲": "Slots",
+        "minigame": "MiniGame",
+        "fishing": "Fishing",
+        "livecasino1": "Casino1",
+        "casino1": "Casino1",
+        "真人娛樂1館": "Casino1",
+        "真人娛樂1": "Casino1",
+        "livecasino2": "Casino2",
+        "casino2": "Casino2",
+        "真人娛樂2館": "Casino2",
+        "真人娛樂2": "Casino2",
+        "sports": "Sports",
+    }
     return aliases.get(key)
 
 

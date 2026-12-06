@@ -80,3 +80,21 @@ def test_only_present_game_categories_are_used():
     assert "Casino1" not in report["games"]
     assert "Casino2" not in report["games"]
 
+
+def test_chinese_game_category_aliases():
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "下線代理"
+    ws.append(["代理帳號", "遊戲分類", "輸贏金額", "RTP", "有效投注"])
+    ws.append(["a", "電子遊戲", -100, "90%", 1000])
+    ws.append(["a", "真人娛樂1館", 50, "100%", 500])
+    ws.append(["a", "真人娛樂2館", 25, "100%", 250])
+    ws2 = wb.create_sheet("直屬會員")
+    ws2.append(["會員帳號", "遊戲分類", "輸贏金額", "RTP", "有效投注"])
+    ws2.append(["b", "電子遊戲", -20, "90%", 200])
+    output = BytesIO()
+    wb.save(output)
+    report = parse_report(BytesIO(output.getvalue()))
+    assert set(report["games"]) == {"Slots", "Casino1", "Casino2"}
+    assert report["games"]["Slots"]["valid_bet"] == Decimal("1200")
+
