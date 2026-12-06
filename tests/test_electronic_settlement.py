@@ -83,6 +83,21 @@ def test_individual_account_results_reconcile_with_whole_report():
         assert sum((a[key] for a in accounts), Decimal(0)) == total[key]
 
 
+def test_chinese_report_categories_match_legacy_categories_in_all_modes():
+    legacy_rows = [(-10, 100, 'Slots'), (-5, 50, 'MiniGame'), (-2.5, 25, 'Fishing'),
+                   (-20, 200, 'LiveCasino1'), (-30, 300, 'LiveCasino2')]
+    chinese_rows = [(-10, 100, '電子遊戲'), (-5, 50, 'MiniGame'), (-2.5, 25, 'Fishing'),
+                    (-20, 200, '真人娛樂1館'), (-30, 300, '真人娛樂2館')]
+
+    legacy = workbook([(*row, 'Agent_A') for row in legacy_rows],
+                      [(*row, 'Member_A') for row in legacy_rows])
+    chinese = workbook([(*row, 'Agent_A') for row in chinese_rows],
+                       [(*row, 'Member_A') for row in chinese_rows])
+
+    assert parse_report(BytesIO(chinese)) == parse_report(BytesIO(legacy))
+    assert results(chinese) == results(legacy)
+
+
 def test_single_shared_rate_and_ratio_recalculate_all_modes():
     original = results(workbook())
     changed = results(workbook(), '.04', '.5')
