@@ -18,21 +18,31 @@ ELECTRONIC_RATES = {ELECTRONIC_GAME: DEFAULT_RATES["Slots"], **{k: v for k, v in
 
 
 def _game(value: object) -> str | None:
-    key = _norm(value)
-    aliases = {
-        "slots": "Slots",
-        "電子遊戲": "Slots",
-        "minigame": "MiniGame",
-        "fishing": "Fishing",
-        "livecasino1": "Casino1",
-        "casino1": "Casino1",
-        "真人娛樂1館": "Casino1",
-        "livecasino2": "Casino2",
-        "casino2": "Casino2",
-        "真人娛樂2館": "Casino2",
+    import re
+    import unicodedata
+
+    key = _norm(unicodedata.normalize("NFKC", str(value or "")))
+
+    # 電子、電子遊戲及各館別，都使用同一電子分類。
+    if re.fullmatch(
+        r"電子(?:遊戲)?(?:第?[0-9一二三四五六七八九十百]+館)?", key
+    ):
+        return "Slots"
+
+    return {
+        "slot": "Slots", "slots": "Slots",
+        "minigame": "MiniGame", "fishing": "Fishing",
+        "casino1": "Casino1", "livecasino1": "Casino1",
+        "casino2": "Casino2", "livecasino2": "Casino2",
         "sports": "Sports",
-    }
-    return aliases.get(key)
+        "真人娛樂1館": "Casino1",
+        "真人娛樂一館": "Casino1",
+        "真人一館": "Casino1",
+        "真人娛樂2館": "Casino2",
+        "真人娛樂二館": "Casino2",
+        "真人二館": "Casino2",
+    }.get(key)
+        
 
 
 def commission_games(games: dict, rates: dict) -> dict:
